@@ -1111,3 +1111,78 @@ def kindred_feathers(x, y, s=1.0):
         out += (f'<path class="ln" style="fill:#c9ced6" d="M{fx} 0 q-24 -220 0 -{380 + (4 - abs(k - 4)) * 30} q24 {200 + (4 - abs(k - 4)) * 30} 0 {380 + (4 - abs(k - 4)) * 30}z" '
                 f'transform="rotate({(k - 4) * 4} {fx} 0)"/>')
     return g(x, y, s, out + '<rect class="ln" x="-280" y="0" width="560" height="30" style="fill:#9aa1ab"/>')
+
+
+# ---------- кухня ----------
+def egg(x, y, s=1.0, cracked=False):
+    if cracked:
+        return g(x, y, s, '<path class="ln" style="fill:#fff" d="M-60 0 q0 -90 60 -100 q60 10 60 100 l-15 -14 l-15 16 l-15 -16 l-15 16 l-15 -16 l-15 16 l-15 -16 z"/>'
+                          '<ellipse class="ln" cx="0" cy="70" rx="70" ry="30" style="fill:#fff"/><circle class="ln" cx="0" cy="66" r="26" style="fill:#ffb703"/>')
+    return g(x, y, s, '<path class="ln" style="fill:#fff6e8" d="M0 -80 q60 0 64 70 q0 70 -64 74 q-64 -4 -64 -74 q4 -70 64 -70z"/>'
+                      '<ellipse cx="-22" cy="-30" rx="12" ry="20" style="fill:#fff;opacity:.8"/>')
+
+
+def bowl(x, y, s=1.0, fill="#ffd166"):
+    return g(x, y, s, f'<ellipse class="ln" cx="0" cy="-40" rx="200" ry="50" style="fill:{fill}"/>'
+                      '<path class="ln" style="fill:#cfe8ff;fill-opacity:.6" d="M-200 -40 q0 190 200 190 q200 0 200 -190 q-200 60 -400 0z"/>')
+
+
+def whisk(x, y, s=1.0, r=20):
+    loops = "".join(f'<ellipse class="ln" cx="0" cy="60" rx="{20 + k * 14}" ry="80" style="stroke-width:5"/>' for k in range(4))
+    return g(x, y, s, f'<g transform="rotate({r})"><rect class="ln" x="-12" y="-220" width="24" height="160" rx="10" style="fill:#9aa1ab"/>{loops}</g>')
+
+
+def pan(x, y, s=1.0, inner=""):
+    return g(x, y, s, '<rect class="ln" x="250" y="-24" width="260" height="48" rx="24" style="fill:#2b2b30"/>'
+                      '<circle class="ln" cx="0" cy="0" r="270" style="fill:#3a3a42"/><circle cx="0" cy="0" r="235" style="fill:#2b2b30"/>') + inner
+
+
+def egg_layer(x, y, r=225):
+    return (f'<circle cx="{x}" cy="{y}" r="{r}" style="fill:#ffd166"/>'
+            f'<circle cx="{x - r * .3}" cy="{y - r * .2}" r="{r * .12}" style="fill:#ffe29a"/><circle cx="{x + r * .35}" cy="{y + r * .25}" r="{r * .09}" style="fill:#ffe29a"/>')
+
+
+def tortilla(x, y, s=1.0, toasted=False):
+    import random
+    r = random.Random(4)
+    spots = "".join(f'<circle cx="{r.uniform(-150, 150):.0f}" cy="{r.uniform(-150, 150):.0f}" r="{r.uniform(6, 14):.0f}" style="fill:{"#c98a3a" if toasted else "#d9c19a"};opacity:.8"/>' for _ in range(22))
+    return g(x, y, s, f'<circle class="ln" cx="0" cy="0" r="210" style="fill:{"#e8b86b" if toasted else "#f3e3c3"};stroke-width:5"/>' + spots)
+
+
+def ham(x, y, s=1.0, r=0):
+    return g(x, y, s, f'<g transform="rotate({r})"><path class="ln" style="fill:#f7a8b8" d="M-80 -40 q80 -30 160 0 q20 40 0 80 q-80 30 -160 0 q-20 -40 0 -80z"/>'
+                      '<path class="ln" style="stroke:#fbd0d9;stroke-width:6" d="M-60 -10 q60 -16 120 0"/></g>')
+
+
+def tomato_slice(x, y, s=1.0):
+    seeds = "".join(f'<ellipse cx="{30 * __import__("math").cos(k * 1.05):.0f}" cy="{30 * __import__("math").sin(k * 1.05):.0f}" rx="6" ry="9" style="fill:#ffe29a"/>' for k in range(6))
+    return g(x, y, s, '<circle class="ln" cx="0" cy="0" r="60" style="fill:#e63946"/><circle cx="0" cy="0" r="46" style="fill:#ff6b6b"/>' + seeds)
+
+
+def cheese_pile(x, y, s=1.0):
+    import random
+    r = random.Random(6)
+    return g(x, y, s, "".join(f'<rect x="{r.uniform(-90, 90):.0f}" y="{r.uniform(-50, 50):.0f}" width="40" height="9" rx="4" transform="rotate({r.uniform(0, 180):.0f})" style="fill:#ffd23f;stroke:#e0a800;stroke-width:2"/>' for _ in range(40)))
+
+
+def herbs(x, y, s=1.0):
+    import random
+    r = random.Random(8)
+    return g(x, y, s, "".join(f'<path class="ln" style="fill:#2e9d5b;stroke-width:3" d="M{r.uniform(-90, 90):.0f} {r.uniform(-60, 60):.0f} q14 -18 28 0 q-14 18 -28 0z"/>' for _ in range(16)))
+
+
+def folded(x, y, s=1.0, cut=False):
+    fill = ('<path class="ln" style="fill:#f7a8b8" d="M-190 10 q190 -40 380 0 v24 h-380z"/>'
+            '<path style="fill:#ff6b6b" d="M-150 14 h70 v18 h-70z M20 14 h80 v18 h-80z"/>'
+            '<path class="ln" style="fill:#fff2b3" d="M-170 30 q40 60 60 0 q30 70 70 0 q40 60 70 0 q30 50 60 0z"/>') if cut else ""
+    return g(x, y, s, '<path class="ln" style="fill:#e8b86b" d="M-210 30 a210 210 0 0 1 420 0 z"/>'
+                      '<circle cx="-60" cy="-60" r="12" style="fill:#c98a3a"/><circle cx="60" cy="-100" r="10" style="fill:#c98a3a"/><circle cx="110" cy="-30" r="12" style="fill:#c98a3a"/>'
+                      '<path class="ln" style="fill:#ffd166" d="M-210 30 h420 v18 h-420z"/>' + fill)
+
+
+def steam(x, y, n=3):
+    return "".join(mv(f'<path class="ln" style="stroke:#c9ced6;stroke-width:6" d="M{x + k * 70} {y} q20 -30 0 -60 q-20 -30 0 -60"/>', "rise", a=120, x=10, p=1.4, d=round(k * 0.4, 1)) for k in range(n))
+
+
+def plate(x, y, s=1.0):
+    return g(x, y, s, '<ellipse class="ln" cx="0" cy="0" rx="330" ry="120" style="fill:#fff"/><ellipse class="ln" cx="0" cy="0" rx="260" ry="90" style="fill:#f4f6fa;stroke-width:4"/>')
