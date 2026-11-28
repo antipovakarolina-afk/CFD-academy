@@ -321,3 +321,142 @@ Object.assign(Models, {
     return g;
   },
 });
+
+// ---------- реалистичная кухня (съёмка сверху) ----------
+function noiseTex(w, h, base, spots, seed = 1, extra) {
+  return canvasTex(w, h, (c) => {
+    const r = rng(seed); c.fillStyle = base; c.fillRect(0, 0, w, h);
+    spots.forEach(([col, n, rmin, rmax, a]) => { for (let i = 0; i < n; i++) {
+      c.globalAlpha = a * (0.4 + r() * 0.6); c.fillStyle = col; c.beginPath();
+      c.ellipse(r() * w, r() * h, rmin + r() * (rmax - rmin), (rmin + r() * (rmax - rmin)) * (0.6 + r() * 0.6), r() * 3, 0, 7); c.fill(); } });
+    c.globalAlpha = 1; if (extra) extra(c, w, h, r);
+  });
+}
+const TEX = {};
+function tex(name) {
+  if (TEX[name]) return TEX[name];
+  const T = {
+    granite: () => noiseTex(1024, 1024, '#2d2f33', [['#45484e', 2500, 1, 4, .6], ['#1c1d20', 2000, 1, 3, .7], ['#6b6e74', 400, 1, 2, .5]], 2),
+    egg: () => noiseTex(1024, 1024, '#f4c03e', [['#ffd970', 120, 30, 110, .45], ['#e8a92a', 90, 20, 80, .35], ['#fff3c4', 60, 10, 40, .5], ['#d58e1c', 60, 6, 22, .3]], 3,
+      (c, w, h, r) => { const gr = c.createRadialGradient(w / 2, h / 2, w * .3, w / 2, h / 2, w * .5); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(160,90,10,.35)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }),
+    eggCooked: () => noiseTex(1024, 1024, '#f0bd45', [['#c98a24', 220, 8, 40, .45], ['#a86a14', 160, 4, 22, .45], ['#ffd970', 80, 30, 90, .35]], 4),
+    tortilla: () => noiseTex(1024, 1024, '#efe1c1', [['#d9c095', 300, 6, 26, .5], ['#b98a4c', 90, 4, 16, .55], ['#fff4dc', 80, 10, 30, .4]], 5),
+    toasted: () => noiseTex(1024, 1024, '#e3b56a', [['#b8782f', 260, 8, 40, .55], ['#8a5216', 180, 4, 24, .55], ['#f3d08f', 90, 20, 60, .4], ['#5e3410', 60, 3, 10, .5]], 6),
+    ham: () => noiseTex(512, 512, '#ee9fae', [['#f7c4cd', 60, 10, 40, .5], ['#d9788a', 40, 6, 20, .35]], 7),
+    wood: () => canvasTex(1024, 1024, (c, w, h) => { const r = rng(8); c.fillStyle = '#b07a46'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 160; i++) { c.strokeStyle = `rgba(${90 + r() * 40},${50 + r() * 30},${20 + r() * 20},${.25 + r() * .3})`; c.lineWidth = 1 + r() * 4; c.beginPath();
+        const y = r() * h; c.moveTo(0, y); for (let x = 0; x <= w; x += 64) c.lineTo(x, y + Math.sin(x / 90 + i) * 8 + (r() - .5) * 4); c.stroke(); } }),
+    tomato: () => canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#c81d25'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8463f';
+      c.beginPath(); c.arc(w / 2, h / 2, w * .44, 0, 7); c.fill(); c.fillStyle = '#c81d25'; for (let k = 0; k < 4; k++) { c.save(); c.translate(w / 2, h / 2); c.rotate(k * Math.PI / 2);
+        c.fillRect(-6, -w * .44, 12, w * .44); c.restore(); } c.fillStyle = '#f9d77e'; const r = rng(9);
+      for (let k = 0; k < 4; k++) for (let j = 0; j < 7; j++) { const a = k * Math.PI / 2 + Math.PI / 4 + (r() - .5) * .6, rr = w * (.16 + r() * .16); c.beginPath(); c.ellipse(w / 2 + rr * Math.cos(a), h / 2 + rr * Math.sin(a), 9, 14, a, 0, 7); c.fill(); }
+      c.fillStyle = '#ff8a7a'; c.beginPath(); c.arc(w / 2, h / 2, w * .08, 0, 7); c.fill(); }),
+  };
+  TEX[name] = T[name](); TEX[name].wrapS = TEX[name].wrapT = THREE.RepeatWrapping; return TEX[name];
+}
+const MT = (name, o = {}) => new THREE.MeshStandardMaterial(Object.assign({map: tex(name), roughness: .75}, o));
+function disc(r, h, m, half = false) { return mesh(new THREE.CylinderGeometry(r, r, h, 72, 1, false, half ? Math.PI / 2 : 0, half ? Math.PI : Math.PI * 2), m); }
+
+Object.assign(Models, {
+  stove() {
+    const g = new THREE.Group(); g.userData.noPop = true;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(14, 22), MT('granite', {roughness: .5, metalness: .2})); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; g.add(top);
+    const grate = M('#1a1a1c', {roughness: .45, metalness: .6});
+    for (let k = -1; k <= 1; k += 2) { const b = mesh(new THREE.BoxGeometry(9, 0.12, 0.18), grate); b.position.set(0, 0.06, k * 2.7); g.add(b);
+      const b2 = mesh(new THREE.BoxGeometry(0.18, 0.12, 9), grate); b2.position.set(k * 2.7, 0.06, 0); g.add(b2); }
+    const ring = mesh(new THREE.TorusGeometry(1.1, 0.08, 10, 40), M('#3a3a3e', {metalness: .7, roughness: .4})); ring.rotation.x = Math.PI / 2; ring.position.y = 0.04; g.add(ring);
+    return g;
+  },
+  fryPan(withHandle = true) {
+    const g = new THREE.Group(); g.userData.noPop = true;
+    const pts = []; for (let i = 0; i <= 12; i++) { const a = i / 12; pts.push(new THREE.Vector2(2.35 + a * 0.45, a * 0.42)); }
+    const wall = mesh(new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(2.35, 0), ...pts], 96), new THREE.MeshStandardMaterial({color: '#1e1f22', roughness: .35, metalness: .55, side: THREE.DoubleSide}));
+    wall.position.y = 0.18; g.add(wall);
+    const inner = new THREE.Mesh(new THREE.CircleGeometry(2.35, 96), new THREE.MeshStandardMaterial({color: '#151517', roughness: .3, metalness: .6})); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.2; inner.receiveShadow = true; g.add(inner);
+    if (withHandle) { const h = mesh(rbox(3.6, 0.32, 0.5, 0.12), M('#141416', {roughness: .5})); h.position.set(4.3, 0.55, 0); h.rotation.z = 0.12; g.add(h); }
+    return g;
+  },
+  eggLayer(cooked = false) {
+    const m = MT(cooked ? 'eggCooked' : 'egg', {roughness: cooked ? .7 : .25, metalness: 0});
+    const e = disc(2.25, 0.06, m); e.position.y = 0.24; const g = grp(e); return g;
+  },
+  wrap(side = 'tortilla') {        // тортилья с яйцом снизу; side — какая сторона видна сверху
+    const g = new THREE.Group();
+    const t = disc(2.15, 0.05, MT(side === 'toasted' ? 'toasted' : 'tortilla')); t.position.y = 0.3; g.add(t);
+    const e = disc(2.25, 0.05, MT('eggCooked', {roughness: .7})); e.position.y = 0.25; g.add(e);
+    return g;
+  },
+  eggSideUp() { const g = new THREE.Group(); const e = disc(2.25, 0.06, MT('eggCooked', {roughness: .7})); e.position.y = 0.3; g.add(e); return g; },
+  cheese(n = 220, seed = 3, half = true) {
+    const g = new THREE.Group(), r = rng(seed), geo = new THREE.BoxGeometry(0.42, 0.03, 0.06);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color: '#f6cf55', roughness: .55}), n); im.castShadow = true;
+    const d = new THREE.Object3D();
+    for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * 1.8; let x = rr * Math.cos(a), z = rr * Math.sin(a); if (half && z > -0.05) z = -z - 0.05;
+      d.position.set(x, 0.36 + r() * 0.08, z); d.rotation.set(0, r() * 6.28, (r() - .5) * .3); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+    g.add(im); return g;
+  },
+  hamSlices(n = 3, seed = 4) {
+    const g = new THREE.Group(), r = rng(seed);
+    for (let i = 0; i < n; i++) { const h = disc(0.75, 0.04, MT('ham', {roughness: .45})); h.scale.set(1.15, 1, 0.85); h.position.set(-0.9 + i * 0.85, 0.42 + i * 0.01, -0.9 + (r() - .5) * .4); h.rotation.y = r() * 3; g.add(h); }
+    return g;
+  },
+  tomatoes(n = 4, seed = 5) {
+    const g = new THREE.Group(), r = rng(seed);
+    for (let i = 0; i < n; i++) { const tm = disc(0.42, 0.08, new THREE.MeshStandardMaterial({map: tex('tomato'), roughness: .25})); tm.position.set(-1.1 + i * 0.72, 0.5, -0.55 - (i % 2) * 0.75); tm.rotation.y = r() * 3; g.add(tm); }
+    return g;
+  },
+  herbBits(n = 60, seed = 6) {
+    const g = new THREE.Group(), r = rng(seed), geo = new THREE.SphereGeometry(0.07, 6, 4);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color: '#2f8f3a', roughness: .6}), n); const d = new THREE.Object3D();
+    for (let i = 0; i < n; i++) { d.position.set((r() - .5) * 3.2, 0.56, -0.15 - r() * 1.6); d.scale.set(1.4, 0.3, 0.8); d.rotation.y = r() * 6; d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+    g.add(im); return g;
+  },
+  foldWrap(filled = true) {       // половина неподвижна, вторая на «шарнире» — складывается пополам
+    const g = new THREE.Group();
+    const base = new THREE.Group();
+    const eb = disc(2.25, 0.05, MT('eggCooked', {roughness: .7}), true); eb.rotation.y = 0; eb.position.y = 0.3; base.add(eb);
+    if (filled) { base.add(Models.cheese(160, 7, true)); base.add(Models.hamSlices()); base.add(Models.tomatoes()); base.add(Models.herbBits(40)); }
+    g.add(base);
+    const pivot = new THREE.Group(); pivot.name = 'pivot'; pivot.position.y = 0.46;
+    const top = new THREE.Group(); top.position.y = -0.16;
+    const tt = disc(2.25, 0.05, MT('toasted'), true); tt.rotation.y = Math.PI; top.add(tt);
+    const te = disc(2.2, 0.04, MT('eggCooked', {roughness: .7}), true); te.rotation.y = Math.PI; te.position.y = 0.045; top.add(te);
+    pivot.add(top); g.add(pivot);
+    return g;
+  },
+  folded() {                       // уже сложенная, золотистая
+    const g = new THREE.Group();
+    const bottom = disc(2.25, 0.05, MT('toasted'), true); bottom.position.y = 0.28; g.add(bottom);
+    const fill = disc(2.15, 0.28, new THREE.MeshStandardMaterial({color: '#f3c94f', roughness: .5}), true); fill.position.y = 0.45; g.add(fill);
+    const top = disc(2.25, 0.05, MT('toasted', {roughness: .55}), true); top.position.y = 0.62; g.add(top);
+    return g;
+  },
+  board() { const g = new THREE.Group(); g.userData.noPop = true; const b = mesh(new THREE.BoxGeometry(6.4, 0.4, 9.5), MT('wood', {roughness: .7})); b.position.y = 0.2; b.receiveShadow = true; g.add(b); return g; },
+  wrapHalf(flip = 1) {             // разрезанная половинка: видна начинка с тянущимся сыром
+    const g = new THREE.Group();
+    const shape = new THREE.Shape(); shape.moveTo(-2.2, 0); shape.absarc(0, 0, 2.2, Math.PI, 0, true); shape.lineTo(-2.2, 0);
+    const slab = (y, h, m) => { const geo = new THREE.ExtrudeGeometry(shape, {depth: h, bevelEnabled: false, curveSegments: 48}); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 2.2) / 4.4, (uv.getY(i) + 2.2) / 4.4); geo.rotateX(Math.PI / 2); const ms = mesh(geo, m); ms.position.y = y + h; return ms; };
+    g.add(slab(0.4, 0.06, MT('toasted')));
+    g.add(slab(0.46, 0.08, new THREE.MeshStandardMaterial({color: '#f1b24a', roughness: .6})));
+    g.add(slab(0.54, 0.16, new THREE.MeshStandardMaterial({color: '#f7d36a', roughness: .35})));
+    g.add(slab(0.7, 0.06, MT('toasted')));
+    const front = new THREE.Group();
+    [['#ef9fae', -1.2], ['#d8343b', -0.2], ['#ef9fae', 0.7], ['#d8343b', 1.4]].forEach(([c, x]) => { const b = mesh(new THREE.BoxGeometry(0.6, 0.12, 0.05), M(c, {roughness: .4})); b.position.set(x, 0.62, 0.02); front.add(b); });
+    for (let i = 0; i < 6; i++) { const ch = mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.5, 8), M('#f9df8a', {roughness: .3})); ch.position.set(-1.6 + i * 0.62, 0.45, 0.12); ch.rotation.x = 0.5; front.add(ch); }
+    g.add(front); g.rotation.y = flip > 0 ? 0 : Math.PI;
+    return g;
+  },
+  steamPuffs(n = 14, seed = 3) {
+    const g = new THREE.Group(), r = rng(seed); g.userData.noPop = true;
+    const tx = canvasTex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+    for (let i = 0; i < n; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, opacity: 0.16, depthWrite: false})); p.scale.setScalar(1.4 + r() * 1.4);
+      p.position.set((r() - .5) * 3, 1 + r() * 2, (r() - .5) * 2.5); p.userData.float = {x: p.position.x, y: p.position.y, p: r() * 6.28, a: 0.35}; g.add(p); }
+    return g;
+  },
+  cheesePull(n = 7, seed = 11) {   // тянущиеся нити сыра между половинками (anim stretch растягивает по x)
+    const g = new THREE.Group(), r = rng(seed);
+    for (let i = 0; i < n; i++) { const c = mesh(new THREE.CylinderGeometry(0.035 + r() * 0.03, 0.05, 1, 10), M('#f9d870', {roughness: .3})); c.rotation.z = Math.PI / 2;
+      c.position.set(0, 0.5 + r() * 0.2, -1.5 + i * 0.5 + (r() - .5) * 0.2); g.add(c); }
+    return g;
+  },
+});

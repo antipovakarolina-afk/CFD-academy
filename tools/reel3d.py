@@ -38,8 +38,13 @@ def O(model, bx, by, s=1.0, args=(), r=(0, 0, 0), spin=1.0, z=0.0):
     return dict(m=model, a=list(args), p=[x, y, z], s=s, r=list(r), spin=spin)
 
 
-def L(text, bx, by, size=110, color="#111", rot=0, google=False, d=None):
-    return dict(t=text, x=40 + bx, y=480 + by, size=size, color=color, rot=rot, google=google, d=d)
+def L(text, bx, by, size=110, color="#111", rot=0, google=False, d=None, font=None):
+    return dict(t=text, x=40 + bx, y=480 + by, size=size, color=color, rot=rot, google=google, d=d, font=font)
+
+
+def W(model, x, y, z, s=1.0, args=(), r=(0, 0, 0), anim=None, pop=False):
+    """объект в мировых координатах (для съёмки сверху); anim=dict(kind, t0, dur, ...) — grow/drop/flip/fold/slide"""
+    return dict(m=model, a=list(args), p=[x, y, z], s=s, r=list(r), spin=0, anim=anim, pop=pop)
 
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
@@ -65,6 +70,8 @@ function setup(def) {
   S = new THREE.Scene(); S.background = new THREE.Color(def.bg);
   if (def.fog) S.fog = new THREE.Fog(def.bg, def.fog[0], def.fog[1]);
   C = new THREE.PerspectiveCamera(32, 1080 / 1920, 0.1, 100); C.position.set(0, 0.5, 11); C.lookAt(0, 0, 0);
+  if (def.cam) { C.fov = def.cam.fov || 32; C.updateProjectionMatrix(); C.up.set(...(def.cam.up || [0, 1, 0])); C.position.set(...def.cam.pos); C.lookAt(...def.cam.at); }
+  window.CAMDEF = def.cam || null;
   S.add(new THREE.HemisphereLight(0xffffff, 0x9aa4c0, def.dark ? 0.7 : 1.0));
   const d = new THREE.DirectionalLight(0xffffff, def.dark ? 0.8 : 1.1); d.position.set(-2, 4, 10); d.castShadow = true;
   d.shadow.mapSize.set(1024, 1024); d.shadow.radius = 6; const sc = d.shadow.camera; sc.left = -5; sc.right = 5; sc.top = 6; sc.bottom = -6; sc.far = 30;
@@ -83,14 +90,28 @@ function setup(def) {
   def.labels.forEach((l, i) => {
     const e = document.createElement('div'); e.className = 'lab';
     e.style.left = l.x + 'px'; e.style.top = l.y + 'px'; e.style.fontSize = l.size + 'px'; e.style.color = l.color;
+    if (l.font) { e.style.fontFamily = l.font; e.style.fontWeight = '400'; e.style.webkitTextStroke = '0'; e.style.letterSpacing = '.12em'; e.style.textShadow = '0 2px 18px rgba(0,0,0,.45)'; }
     e.innerHTML = l.html; labs.appendChild(e);
     labsAnim.push({e, st: (l.d === null || l.d === undefined) ? 0.35 + i * 0.25 : l.d, rot: l.rot});
   });
   if (def.bubble) { const b = document.createElement('div'); b.className = 'bub'; b.style.top = '290px'; b.textContent = def.bubble; labs.appendChild(b);
     bubAnim = b; }
 }
+function ease(k) { k = Math.min(1, Math.max(0, k)); return 1 - Math.pow(1 - k, 3); }
+function anim3(g, o, t) {
+  const a = o.anim, k = ease((t - a.t0) / a.dur), kl = Math.min(1, Math.max(0, (t - a.t0) / a.dur));
+  g.scale.setScalar(o.s); g.position.set(...o.p); g.rotation.set(...o.r);
+  if (a.kind === 'grow') { const s = o.s * (0.08 + 0.92 * k); g.scale.set(s, o.s, s); }
+  if (a.kind === 'drop') { g.position.y = o.p[1] + (a.h || 3) * Math.pow(1 - k, 2); g.rotation.z = o.r[2] + (a.spin || 0.4) * (1 - k); }
+  if (a.kind === 'flip') { g.rotation.x = o.r[0] + Math.PI * k; g.position.y = o.p[1] + (a.h || 1.2) * Math.sin(Math.PI * kl); }
+  if (a.kind === 'fold') { const pv = g.getObjectByName('pivot'); if (pv) pv.rotation.x = -Math.PI * 0.985 * k; }
+  if (a.kind === 'stretch') { g.scale.set(o.s * (0.05 + (a.sx || 1.2) * k), o.s, o.s); }
+  if (a.kind === 'slide') { g.position.x = o.p[0] + (a.dx || 0) * k; g.position.z = o.p[2] + (a.dz || 0) * k; }
+}
 function frame(t, cap) {
   objs.forEach(({g, o, st, i}) => {
+    if (o.anim) { anim3(g, o, t); return; }
+    if (o.pop === false) { g.scale.setScalar(o.s); return; }
     const k = easeBack((t - st) / 0.55);
     g.scale.setScalar(o.s * Math.max(k, 0.0001));
     if (!g.userData.noPop) { g.rotation.y = o.r[1] + 0.28 * o.spin * Math.sin(t * 0.8 + i * 1.3);
@@ -102,7 +123,9 @@ function frame(t, cap) {
     if (f.s === undefined) f.s = m.scale.x; m.scale.setScalar(f.s * (0.75 + 0.35 * Math.sin(t * 3 + f.p * 5))); });
   wings.forEach(w => { w.rotation.x = 0.5 * Math.sin(t * 14); });
   objs.forEach(({g}) => { if (g.userData.spinY) g.rotation.y = t * g.userData.spinY; });
-  C.position.x = 0.12 * Math.sin(t * 0.35); C.lookAt(0, 0, 0);
+  if (window.CAMDEF) { const c = window.CAMDEF, z = 1 - (c.push || 0.06) * Math.min(1, t / 2.5);
+    C.position.set(c.pos[0] * z + 0.03 * Math.sin(t * 0.8), c.pos[1] * z, c.pos[2] * z); C.lookAt(...c.at); }
+  else { C.position.x = 0.12 * Math.sin(t * 0.35); C.lookAt(0, 0, 0); }
   // надписи: появление с пружинкой, считаем вручную (детерминированно)
   labsAnim.forEach(({e, st, rot}) => {
     const k = Math.min(1, Math.max(0, (t - st) / 0.45));
@@ -178,7 +201,7 @@ def main(spec_path):
             page.add_script_tag(content=models)
             page.add_script_tag(content=JS)
             page.evaluate("Promise.all([document.fonts.load('bold 100px Hand'), document.fonts.load('44px Cap')])")
-            page.evaluate("def => setup(def)", dict(bg=bg, dark=dark, objs=sc["objs"], labels=labels, bubble=sc.get("bubble"), fog=sc.get("fog"), moonlight=sc.get("moonlight")))
+            page.evaluate("def => setup(def)", dict(bg=bg, dark=dark, objs=sc["objs"], labels=labels, bubble=sc.get("bubble"), fog=sc.get("fog"), moonlight=sc.get("moonlight"), cam=sc.get("cam")))
             nf = int(round(dur * FPS))
             for k in range(nf):
                 t = k / FPS
