@@ -62,11 +62,11 @@ SCENES = [
              + mv(hand("ba-dum!", 230, 380, 100, "hand red", -10), "appear", d=1.0) + mv(hand("ba-dum!", 780, 700, 100, "hand red", 8), "appear", d=1.8)
              + mv(hand("adrenaline", 500, 900, 100, "hand purple", -2), "appear", d=2.6)),
     dict(bg=P["yellow"], text="And for about three in ten people, coffee also gets things moving down there. Yes, that's why you need the bathroom.",
-         svg=mv(toilet(500, 560, 1.1), "shake", a=6, p=0.3) + mv(cup(220, 300, 0.9, 1, "o"), "wiggle", a=6, p=0.8)
-             + mv(hand("3 in 10", 760, 300, 130, "hand orange", 6), "stamp", d=1.2) + mv(hand("oops!", 500, 930, 110, "hand red", -3), "appear", d=3.0)),
+         svg=mv(toilet(500, 600, 1.1), "shake", a=6, p=0.3) + mv(cup(220, 300, 0.9, 1, "o"), "wiggle", a=6, p=0.8)
+             + mv(hand("3 in 10", 560, 230, 130, "hand orange", 6), "stamp", d=1.2) + mv(hand("oops!", 500, 930, 110, "hand red", -3), "appear", d=3.0)),
     dict(bg=P["lilac"], text="Forty five minutes to an hour. Peak caffeine. You're focused, alert, and you react faster. This is your power hour.",
          svg=stamp_time("45-60 min", "hand purple") + mv(brain_face(500, 500, 1.2, "smile"), "pulse", a=0.08, p=0.6)
-             + "".join(mv(bulb(500 + dx, 500 + dy, 0.5), "flash", d=round(0.8 + k * 0.4, 1)) for k, (dx, dy) in enumerate([(-300, -150), (300, -150), (-300, 200), (300, 200)]))
+             + "".join(mv(bulb(500 + dx, 500 + dy, 1.0), "pulse", a=0.15, p=0.5, d=round(0.8 + k * 0.4, 1)) for k, (dx, dy) in enumerate([(-300, -150), (300, -150), (-300, 200), (300, 200)]))
              + mv(hand("power hour!", 500, 900, 120, "hand red", -3), "stamp", d=2.6)),
     dict(bg=P["blue"], text="Five hours later, half of that caffeine is still in your body. So a coffee at four in the afternoon is still with you at bedtime.",
          svg=stamp_time("5 hours", "hand blue") + mv(cup(320, 520, 1.6, 0.4, "think"), "bob", a=6, p=1.8)
