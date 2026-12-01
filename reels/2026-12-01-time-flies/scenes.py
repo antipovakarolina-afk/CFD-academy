@@ -70,24 +70,24 @@ SCENES = [
     dict(bg=P["blue"], text="But adult life is often routine. Same commute, same desk, same dinner. Your brain stops taking notes, and the weeks blur together.",
          svg="".join(mv(car(200 + k * 300, 260, 0.55, "#9aa3ad"), "move", x=60) for k in range(3))
              + "".join(mv(screen_cube(200 + k * 300, 520, 0.55), "bob", a=4, p=2.0) for k in range(3))
-             + "".join(mv(mug(200 + k * 300, 760, 0.5, "#9aa3ad", "think", False), "bob", a=4, p=2.2) for k in range(3))
+             + "".join(mv(mug(200 + k * 300, 760, 0.9, "#9aa3ad", "think", False), "bob", a=4, p=2.2) for k in range(3))
              + mv(zzz(860, 120, 0.9), "rise", a=30, p=2) + mv(hand("same, same, same", 500, 960, 100, "hand", -2), "shake", a=4, p=0.4, d=2.5)),
     dict(bg=P["yellow"], text="One engineer even thinks our brains process images more slowly as we age. So we catch fewer snapshots of each day, and it feels shorter.",
          svg=mv(tired_eye(500, 300, 1.4, 0.7), "pulse", a=0.06, p=1.6)
              + "".join(mv(snapshot(160 + k * 170, 640, 0.75), "appear", d=round(0.6 + k * 0.25, 2)) for k in range(5))
              + "".join(mv(snapshot(250 + k * 250, 860, 0.75, "#e6e6e6", "#cfcfcf"), "appear", d=round(2.8 + k * 0.5, 2)) for k in range(3))
              + mv(hand("young", 70, 560, 60, "hand green", -8), "appear", d=0.6) + mv(hand("older", 90, 990, 60, "hand orange", -8), "appear", d=2.8)
-             + mv(hand("just a theory!", 820, 120, 70, "hand purple", 6), "stamp", d=4.5)),
+             + mv(hand("just a theory!", 640, 130, 70, "hand purple", 6), "stamp", d=4.5)),
     dict(bg=P["mint"], text="So how do you slow time down? Do new things. Take a different route. Learn a new skill. Visit a new place. Even try a new recipe.",
          svg=mv(sneaker(230, 280, 0.8), "bounce", a=16, p=0.6) + mv(hand("new route", 230, 430, 80, "hand blue", -4), "appear", d=1.6)
              + mv(open_book(760, 290, 0.6), "wiggle", a=5, p=1.0) + mv(hand("new skill", 760, 440, 80, "hand purple", 4), "appear", d=2.6)
              + mv(ship(250, 700, 0.55), "bob", a=12, p=1.2) + mv(hand("new place", 250, 870, 80, "hand orange", -4), "appear", d=3.6)
-             + mv(pan(760, 700, 0.7), "shake", a=4, p=0.3) + mv(hand("new recipe", 760, 870, 80, "hand red", 4), "appear", d=4.8)),
+             + mv(pan(760, 690, 0.4), "shake", a=4, p=0.3) + mv(hand("new recipe", 760, 870, 80, "hand red", 4), "appear", d=4.8)),
     dict(bg=P["peach"], text="Notice the small moments, and write down one new thing every single day. More new memories means a longer, richer year.",
          svg=mv(open_book(500, 450, 1.1), "bob", a=8, p=1.6) + "".join(mv(check(380 + k * 120, 430, 0.8), "stamp", d=round(1.0 + k * 0.6, 1)) for k in range(3))
-             + mv(magnifier(820, 220, 0.8), "orbit", a=20, p=3) + mv(hand("1 new thing a day", 500, 830, 100, "hand purple", -3), "appear", d=3.0)),
+             + mv(star(840, 200, 1.6), "spin", p=3) + mv(star(170, 240, 1.2, "#ff9fb3"), "spin", p=-4) + mv(hand("1 new thing a day", 500, 830, 100, "hand purple", -3), "appear", d=3.0)),
     dict(bg=P["lilac"], text="Maybe that's why I google something new every day. It's my little way of making time slow down.",
-         svg=mv(phone(500, 480, 1.3), "bob", a=12, p=1.4) + mv(google_word(500, 240, 120), "pulse", a=0.06, p=1.0)
+         svg=mv(phone(500, 480, 1.3) + '<rect x="447" y="390" width="106" height="170" rx="10" style="fill:#fff"/>' + google_word(500, 490, 40), "bob", a=12, p=1.4) + mv(google_word(500, 240, 120), "pulse", a=0.06, p=1.0)
              + mv(fast_clock(820, 760, 0.8, 6.0), "bob", a=6, p=1.8) + mv(heart(200, 760, 0.7), "pulse", a=0.15, p=0.8)
              + mv(hand("slow down, time", 500, 960, 100, "hand red", -3), "appear", d=2.0)),
 ]
