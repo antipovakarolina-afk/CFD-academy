@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from doodles import *  # noqa
 
 VOICE = "af_heart"
-SPEED = 1.1
+SPEED = 1.12
 MOTION_FPS = 12
 P = PASTEL
 ICE = "#4fa3f7"
@@ -76,36 +76,35 @@ def camera(x, y, s=1.0):
 SCENES = [
     dict(bg=P["blue"], text="What did I google today? No two snowflakes are the same. But every single one has six sides. Why six?",
          svg=intro_search("why do snowflakes have 6 sides?", "#cfe8ff")),
-    dict(bg=P["lilac"], text="It all starts with a tiny water molecule. One oxygen and two hydrogens, shaped a bit like a Mickey Mouse head.",
+    dict(bg=P["lilac"], text="It all starts with a tiny water molecule. It's shaped a bit like a Mickey Mouse head.",
          svg=mv(h2o(500, 480, 2.2), "bob", a=14, p=1.4) + mv(hand("H₂O", 500, 220, 130, "hand blue", -4), "stamp", d=0.8)
-             + mv(hand("O", 500, 900, 80, "hand red", 0), "appear", d=1.8) + mv(hand("H", 300, 760, 80, "hand", 0), "appear", d=2.4)
-             + mv(hand("H", 700, 760, 80, "hand", 0), "appear", d=2.8)),
-    dict(bg=P["blue"], text="When water freezes, those molecules hold hands at a perfect angle. And the only shape they can build together is a hexagon.",
+             + mv(hand("tiny water molecule", 500, 900, 90, "hand purple", -2), "appear", d=1.8)),
+    dict(bg=P["blue"], text="When water freezes, those molecules hold hands at a perfect angle, and together they build a hexagon.",
          svg="".join(mv(h2o(500 + 230 * cos(pi / 3 * k + pi / 6), 520 + 230 * sin(pi / 3 * k + pi / 6), 0.7), "flyin", d=round(0.3 + k * 0.3, 1)) for k in range(6))
              + mv(g(0, 0, 1, hexagon(500, 520, 230, "none", ICE, 9)), "appear", d=2.4)
              + mv(hand("a hexagon!", 500, 940, 120, "hand purple", -3), "stamp", d=3.2)),
-    dict(bg=P["mint"], text="High up in a freezing cloud, a snowflake is born around a speck of dust. At first, it's just a tiny six sided crystal.",
+    dict(bg=P["mint"], text="In a freezing cloud, a snowflake is born around a speck of dust, as a tiny six sided crystal.",
          svg=mv(cloud(500, 300, 1.6), "bob", a=8, p=2.0) + mv(g(0, 0, 1, '<circle class="ln" cx="500" cy="620" r="10" style="fill:#8b5a2b"/>'), "pulse", a=0.3, p=0.8)
              + mv(flake(500, 640, 1.4, "prism"), "grow", d=1.5) + mv(hand("dust", 300, 620, 80, "hand orange", -6), "appear", d=0.8)
              + mv(hand("baby snowflake", 500, 900, 100, "hand blue", -2), "appear", d=2.8)),
-    dict(bg=P["blue"], text="Then the six corners start to grow. They stick out the most, so they catch the most water vapor. And six corners become six arms.",
+    dict(bg=P["blue"], text="Then the corners grow fastest, because they catch the most water vapor. Six corners become six arms.",
          svg=mv(flake(500, 520, 3.2, "star"), "grow", d=0.4) + mv(flake(500, 520, 3.2, "star"), "spin", p=14)
              + "".join(mv(hand(str(k + 1), 500 + 420 * cos(pi / 3 * k - pi / 2), 540 + 400 * sin(pi / 3 * k - pi / 2), 80, "hand red", 0), "appear", d=round(1.4 + k * 0.4, 1)) for k in range(6))),
-    dict(bg=P["peach"], text="And why do all six arms look the same? Because they grow at the same moment, in the same air, at the same temperature.",
+    dict(bg=P["peach"], text="Why do the arms match? They grow at the same moment, in the same air, at the same temperature.",
          svg=mv(flake(500, 470, 2.4, "star"), "spin", p=10) + mv(clock12(200, 860, 0.8), "bob", a=6, p=1.4)
              + mv(hand("same time", 200, 990, 60, "hand purple", -3), "appear", d=1.6)
              + mv(hand("same air", 500, 900, 80, "hand blue", 0), "appear", d=2.4) + mv(hand("same cold", 800, 860, 80, "hand red", 3), "appear", d=3.2)),
-    dict(bg=P["yellow"], text="The temperature even decides the style. Around minus two, you get flat plates. Around minus five, tiny needles. And around minus fifteen, those classic stars.",
+    dict(bg=P["yellow"], text="The cold even picks the style. Minus two makes flat plates. Minus five, tiny needles. Minus fifteen, classic stars.",
          svg=mv(flake(200, 420, 1.2, "plate"), "appear", d=1.2) + mv(hand("-2°C", 200, 640, 90, "hand blue", -4), "appear", d=1.4)
              + mv(flake(500, 420, 1.2, "needle"), "appear", d=3.0) + mv(hand("-5°C", 500, 640, 90, "hand purple", 0), "appear", d=3.2)
              + mv(flake(800, 420, 1.2, "star"), "appear", d=4.8) + mv(hand("-15°C", 800, 640, 90, "hand red", 4), "appear", d=5.0)
              + mv(hand("snowflake styles", 500, 880, 100, "hand orange", -2), "stamp", d=0.4)),
-    dict(bg=P["mint"], text="Every snowflake takes its own path down, through different air and different cold. So each one ends up with its own unique shape.",
+    dict(bg=P["mint"], text="But every flake takes its own path down, through different air. So each one ends up unique.",
          svg=cloud(500, 160, 1.2) + "".join(
              mv(flake(240 + k * 260, 380 + (k % 2) * 160, 0.8, "star", ["#4fa3f7", "#8a63d2", "#2bb3a3"][k]), "fall", a=300, p=3.0 + k * 0.6) for k in range(3))
              + "".join(f'<path class="ln" style="stroke:#9cc9f5;stroke-dasharray:14 16" d="M{240 + k * 260} 250 q{(-1) ** k * 90} 250 0 500 q{(-1) ** k * -90} 150 0 220"/>' for k in range(3))
              + mv(hand("unique!", 500, 960, 120, "hand red", -3), "stamp", d=3.0)),
-    dict(bg=P["lilac"], text="In 1885, a farmer named Wilson Bentley took the first photo of a single snowflake. He photographed more than five thousand, and never found two alike.",
+    dict(bg=P["lilac"], text="In 1885, a farmer named Wilson Bentley took the first photo of a snowflake. He shot over five thousand, and never found two alike.",
          svg=mv(camera(330, 470, 1.3), "bob", a=6, p=1.8) + mv(hand("1885", 330, 200, 130, "hand red", -4), "stamp", d=0.6)
              + "".join(mv(flake(720 + (k % 2) * 160, 330 + (k // 2) * 200, 0.55, "star", ICE), "flyin", d=round(1.6 + k * 0.4, 1)) for k in range(6))
              + mv(hand("5,000+ photos", 500, 950, 100, "hand purple", -2), "appear", d=4.0)),
@@ -113,7 +112,7 @@ SCENES = [
          svg=mv(flake(330, 480, 2.0, "prism"), "bob", a=10, p=1.2) + hand("=", 500, 520, 200, "hand purple") + mv(flake(670, 480, 2.0, "prism"), "bob", a=10, p=1.2)
              + mv(hand("1988", 500, 200, 120, "hand red", -4), "stamp", d=0.6) + mv(hand("twins!", 500, 880, 120, "hand blue", -3), "stamp", d=2.4)),
     dict(bg=P["night"], text="About a septillion snowflakes fall every year. That's a one with twenty four zeros. And every star has six arms.",
-         svg=snow(40, 7) + mv(hand("1,000,000,000,000,000,000,000,000", 500, 450, 52, "hand", -2), "appear", d=1.0)
+         svg=snow(22, 7, "#ffffff", (40, 600, 960, 960)) + mv(hand("1,000,000,000,000,000,000,000,000", 500, 450, 56, "hand", -2), "appear", d=1.0)
              + "".join(mv(flake(200 + k * 300, 760, 0.7, "star", "#cfe8ff"), "spin", p=6 + k) for k in range(3))
              + mv(hand("every year", 500, 260, 110, "hand blue", -4), "stamp", d=2.8)),
     dict(bg=P["blue"], text="Next time it snows, catch one on your sleeve and count the arms. I'll be out there counting too.",
