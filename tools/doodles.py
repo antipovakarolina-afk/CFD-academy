@@ -1186,3 +1186,136 @@ def steam(x, y, n=3):
 
 def plate(x, y, s=1.0):
     return g(x, y, s, '<ellipse class="ln" cx="0" cy="0" rx="330" ry="120" style="fill:#fff"/><ellipse class="ln" cx="0" cy="0" rx="260" ry="90" style="fill:#f4f6fa;stroke-width:4"/>')
+
+
+# ---------- набор «почему…» (декабрь 2026) ----------
+def rface(x, y, s=1.0, mood="smile", skin="#ffd9a8", hair="#6b4a2b"):
+    """круглое лицо: smile / o / closed / ouch / cry / hic / wow / chill"""
+    eyes = {"closed": '<path class="ln" style="stroke-width:6" d="M-55 -15 q15 12 30 0 M25 -15 q15 12 30 0"/>',
+            "ouch": '<path class="ln" style="stroke-width:6" d="M-55 -25 l25 12 l-25 12 M55 -25 l-25 12 l25 12"/>',
+            "cry": '<path class="ln" style="stroke-width:6" d="M-55 -10 q15 -12 30 0 M25 -10 q15 -12 30 0"/>'}
+    eye = eyes.get(mood, '<circle cx="-40" cy="-10" r="10" style="fill:#111"/><circle cx="40" cy="-10" r="10" style="fill:#111"/>')
+    mouth = {"smile": '<path class="ln" style="stroke-width:6" d="M-25 40 q25 18 50 0"/>',
+             "o": '<ellipse class="ln" cx="0" cy="45" rx="34" ry="46" style="fill:#7a2e3a"/>',
+             "closed": '<path class="ln" style="stroke-width:6" d="M-25 40 q25 18 50 0"/>',
+             "ouch": '<path class="ln" style="stroke-width:6" d="M-30 50 q10 -12 20 0 q10 12 20 0 q10 -12 20 0"/>',
+             "cry": '<path class="ln" style="stroke-width:6" d="M-25 55 q25 -18 50 0"/>',
+             "hic": '<ellipse class="ln" cx="0" cy="45" rx="16" ry="20" style="fill:#7a2e3a"/>',
+             "wow": '<ellipse class="ln" cx="0" cy="48" rx="22" ry="28" style="fill:#7a2e3a"/>',
+             "chill": '<path class="ln" style="stroke-width:6" d="M-30 40 q30 26 60 0"/>'}[mood]
+    extra = ""
+    if mood == "cry":
+        extra = '<path class="ln" style="fill:#7cc4ff;stroke:#4fa3f7;stroke-width:4" d="M-45 5 q-12 25 0 35 q12 -10 0 -35z M45 5 q-12 25 0 35 q12 -10 0 -35z"/>'
+    return g(x, y, s, f'<circle class="ln" cx="0" cy="0" r="110" style="fill:{skin}"/>'
+                      f'<path class="ln" style="fill:{hair}" d="M-105 -30 q10 -95 105 -85 q95 -10 105 85 q-50 -45 -105 -45 q-55 0 -105 45z"/>'
+                      + eye + mouth + extra +
+                      '<circle cx="-70" cy="30" r="14" style="fill:#ff9fb3;opacity:.6"/><circle cx="70" cy="30" r="14" style="fill:#ff9fb3;opacity:.6"/>')
+
+
+def reindeer(x, y, s=1.0, eye="#e0a020", nose="#2b1a10"):
+    ant = '<path class="ln" style="stroke:#8a5a2b;stroke-width:12" d="M-40 -110 q-30 -80 -90 -110 M-75 -170 q-40 -10 -60 10 M-62 -150 q10 -50 -10 -80"/>'
+    return g(x, y, s, ant + ant.replace('d="M', 'transform="scale(-1,1)" d="M')
+             + '<ellipse class="ln" cx="0" cy="0" rx="85" ry="110" style="fill:#b07a46"/>'
+             + '<path class="ln" style="fill:#b07a46" d="M-80 -60 q-70 -20 -80 20 q40 10 70 0z M80 -60 q70 -20 80 20 q-40 10 -70 0z"/>'
+             + '<ellipse class="ln" cx="0" cy="60" rx="55" ry="45" style="fill:#e8c9a0"/>'
+             + f'<circle class="ln" cx="-35" cy="-25" r="20" style="fill:{eye}"/><circle class="ln" cx="35" cy="-25" r="20" style="fill:{eye}"/>'
+             + '<circle cx="-35" cy="-25" r="8" style="fill:#111"/><circle cx="35" cy="-25" r="8" style="fill:#111"/>'
+             + f'<circle class="ln" cx="0" cy="45" r="24" style="fill:{nose}"/>')
+
+
+def mistletoe(x, y, s=1.0):
+    leaves = "".join(f'<path class="ln" style="fill:#5fae5a" transform="rotate({r})" d="M0 0 q-30 -60 0 -120 q30 60 0 120z"/>' for r in (-60, -20, 20, 60))
+    berries = "".join(f'<circle class="ln" cx="{bx}" cy="{by}" r="16" style="fill:#fff"/>' for bx, by in ((-18, 8), (16, 12), (0, -10)))
+    return g(x, y, s, '<path class="ln" style="stroke:#e63946;stroke-width:10" d="M0 -260 V-20"/>'
+                      '<path class="ln" style="fill:#e63946" d="M0 -40 q-60 -30 -50 10 q20 15 50 -10 q60 -30 50 10 q-20 15 -50 -10z"/>'
+                      + leaves + berries)
+
+
+def onion(x, y, s=1.0, cut=False):
+    if cut:
+        rings = "".join(f'<circle class="ln" cx="0" cy="0" r="{r}" style="fill:{"#f6e6f2" if i % 2 else "#fff"};stroke:#b05aa0;stroke-width:5"/>' for i, r in enumerate((110, 85, 60, 36, 14)))
+        return g(x, y, s, rings)
+    return g(x, y, s, '<path class="ln" style="fill:#c46bb0" d="M0 -150 q20 40 10 60 q110 30 100 130 q-10 90 -110 90 q-100 0 -110 -90 q-10 -100 100 -130 q-10 -20 10 -60z"/>'
+                      '<path class="ln" style="stroke:#e9b8dd;stroke-width:5" d="M-40 -60 q-40 60 -10 150 M40 -60 q40 60 10 150 M0 -80 v170"/>'
+                      '<path class="ln" style="stroke:#c9a07a;stroke-width:5" d="M-20 128 l-10 25 M0 130 v28 M20 128 l10 25"/>')
+
+
+def knife(x, y, s=1.0, r=-20):
+    return g(x, y, s, f'<g transform="rotate({r})"><path class="ln" style="fill:#e4e8ee" d="M-40 -180 q60 40 50 180 h-50z"/>'
+                      '<rect class="ln" x="-44" y="0" width="58" height="140" rx="16" style="fill:#2b2b30"/></g>')
+
+
+def ice_cream(x, y, s=1.0, scoop="#ff9fc7"):
+    return g(x, y, s, '<path class="ln" style="fill:#e3b06a" d="M-70 0 L0 190 L70 0z"/>'
+                      '<path class="ln" style="stroke:#b8823f;stroke-width:4" d="M-50 10 L20 130 M-10 10 L45 80 M50 10 L-20 130 M10 10 L-45 80"/>'
+                      f'<circle class="ln" cx="0" cy="-50" r="80" style="fill:{scoop}"/>'
+                      '<circle cx="-25" cy="-80" r="6" style="fill:#e63946"/><circle cx="30" cy="-55" r="6" style="fill:#4fa3f7"/><circle cx="0" cy="-20" r="6" style="fill:#ffd23f"/>')
+
+
+def finger(x, y, s=1.0, wrinkly=False, skin="#ffd9a8"):
+    lines = ""
+    if wrinkly:
+        lines = "".join(f'<path class="ln" style="stroke:#c98e6a;stroke-width:5" d="M{-30 + k * 15} -100 q-10 40 0 80 q10 30 0 60"/>' for k in range(5))
+    return g(x, y, s, f'<path class="ln" style="fill:{skin}" d="M-50 200 V-150 q0 -50 50 -50 q50 0 50 50 V200z"/>'
+                      '<path class="ln" style="fill:#fff3ea;stroke-width:5" d="M-30 -150 q0 -32 30 -32 q30 0 30 32 v28 h-60z"/>' + lines)
+
+
+def tire(x, y, s=1.0):
+    tread = "".join(f'<path class="ln" style="stroke-width:8" d="M{-70 + k * 28} -90 l14 30 l-14 30 l14 30 l-14 30 l14 30 l-14 30"/>' for k in range(6))
+    return g(x, y, s, '<rect class="ln" x="-90" y="-110" width="180" height="220" rx="30" style="fill:#3a3a3e"/>'
+                      + tread.replace('class="ln"', 'class="ln" ').replace('stroke-width:8', 'stroke:#9aa3ad;stroke-width:8'))
+
+
+def tadpole(x, y, s=1.0):
+    return g(x, y, s, '<path class="ln" style="fill:#5a6b7a" d="M40 0 q60 -30 130 10 q-70 0 -130 20z"/>'
+                      '<ellipse class="ln" cx="0" cy="5" rx="60" ry="48" style="fill:#5a6b7a"/>'
+                      '<circle cx="-22" cy="-8" r="10" style="fill:#fff"/><circle cx="-22" cy="-8" r="5" style="fill:#111"/>'
+                      '<path class="ln" style="stroke:#fff;stroke-width:4" d="M-30 25 q10 8 20 0"/>')
+
+
+def arm(x, y, s=1.0, bumps=False, skin="#ffd9a8"):
+    dots = ""
+    if bumps:
+        import random
+        rr = random.Random(5)
+        dots = "".join(f'<circle cx="{rr.uniform(-260, 240):.0f}" cy="{rr.uniform(-40, 40):.0f}" r="6" style="fill:#e8b48c;stroke:#b98060;stroke-width:2"/>' for _ in range(40))
+        dots += "".join(f'<path class="ln" style="stroke-width:4" d="M{-240 + k * 60} -60 l6 -30"/>' for k in range(9))
+    return g(x, y, s, f'<path class="ln" style="fill:{skin}" d="M-300 -60 h480 q90 -10 110 60 q-20 70 -110 60 h-480z"/>' + dots)
+
+
+def headphones(x, y, s=1.0, color="#8a63d2"):
+    return g(x, y, s, f'<path class="ln" style="stroke-width:16" d="M-120 40 q0 -170 120 -170 q120 0 120 170"/>'
+                      f'<rect class="ln" x="-155" y="10" width="70" height="120" rx="30" style="fill:{color}"/>'
+                      f'<rect class="ln" x="85" y="10" width="70" height="120" rx="30" style="fill:{color}"/>')
+
+
+def dog(x, y, s=1.0, color="#d9a066", mood="smile"):
+    m = ('<ellipse class="ln" cx="0" cy="-20" rx="26" ry="32" style="fill:#7a2e3a"/>' if mood == "o"
+         else '<path class="ln" style="stroke-width:6" d="M-20 -25 q20 16 40 0"/>')
+    e = ('<path class="ln" style="stroke-width:6" d="M-45 -75 q12 10 24 0 M21 -75 q12 10 24 0"/>' if mood == "o"
+         else '<circle cx="-33" cy="-78" r="9" style="fill:#111"/><circle cx="33" cy="-78" r="9" style="fill:#111"/>')
+    return g(x, y, s, f'<ellipse class="ln" cx="0" cy="80" rx="110" ry="90" style="fill:{color}"/>'
+                      f'<circle class="ln" cx="0" cy="-60" r="85" style="fill:{color}"/>'
+                      '<path class="ln" style="fill:#8a5a2b" d="M-75 -110 q-60 20 -40 120 q30 -20 45 -60z M75 -110 q60 20 40 120 q-30 -20 -45 -60z"/>'
+                      + e + m + '<ellipse cx="0" cy="-52" rx="14" ry="10" style="fill:#111"/>')
+
+
+def ice(x, y, s=1.0):
+    return g(x, y, s, '<rect class="ln" x="-60" y="-60" width="120" height="120" rx="18" style="fill:#dff1ff;stroke:#4fa3f7"/>'
+                      '<path class="ln" style="stroke:#fff;stroke-width:10" d="M-35 -30 q10 -15 25 -15"/>')
+
+
+def cloud(x, y, s=1.0, fill="#ffffff"):
+    return g(x, y, s, f'<path class="ln" style="fill:{fill}" d="M-150 50 q-60 0 -60 -50 q0 -55 65 -50 q15 -70 90 -60 q50 -55 115 -5 '
+                      f'q75 -15 85 55 q55 10 45 60 q-5 50 -60 50 z"/>')
+
+
+def bird(x, y, s=1.0, color="#4a4a52"):
+    return g(x, y, s, f'<ellipse class="ln" cx="0" cy="0" rx="60" ry="40" style="fill:{color}"/><circle class="ln" cx="50" cy="-30" r="28" style="fill:{color}"/>'
+                      '<path class="ln" style="fill:#ffb347" d="M75 -32 l30 6 l-30 8z"/><circle cx="56" cy="-36" r="5" style="fill:#fff"/>'
+                      f'<path class="ln" style="fill:{color}" d="M-10 -10 q-40 -70 -70 -40 q20 30 70 40z"/>')
+
+
+def bone(x, y, s=1.0, r=0):
+    return g(x, y, s, f'<path class="ln" style="fill:#fffaf0" transform="rotate({r})" d="M-120 -20 q-40 -40 -10 -50 q20 -5 25 20 h210 q5 -25 25 -20 q30 10 -10 50 '
+                      'q40 40 10 50 q-20 5 -25 -20 h-210 q-5 25 -25 20 q-30 -10 10 -50z"/>')
