@@ -24,8 +24,9 @@ P = PASTEL
 
 
 def tree(x, y, s=1.0):
-    return g(x, y, s, '<path class="ln" style="fill:#8a5a2b" d="M-30 300 V-40 q-80 -60 -170 -80 M30 300 V-40 q80 -80 170 -90 M0 -40 V-200"/>'
-                      '<path class="ln" style="stroke:#8a5a2b;stroke-width:22" d="M-20 -40 q-80 -60 -170 -80 M20 -40 q80 -80 170 -90 M0 -40 V-200"/>')
+    return g(x, y, s, '<path class="ln" style="fill:#8a5a2b" d="M-35 300 L-25 -40 L25 -40 L35 300z"/>'
+                      '<path class="ln" style="stroke:#8a5a2b;stroke-width:24" d="M-15 -30 q-80 -60 -170 -80 M15 -30 q80 -80 170 -90 M0 -30 V-200"/>'
+                      '<circle class="ln" cx="-200" cy="-140" r="70" style="fill:#7cc77a"/><circle class="ln" cx="190" cy="-150" r="80" style="fill:#7cc77a"/><circle class="ln" cx="0" cy="-230" r="80" style="fill:#7cc77a"/>')
 
 
 def arrow(x, y, s=1.0, r=0):
@@ -43,7 +44,7 @@ SCENES = [
     dict(bg=P["mint"], text="What did I google today? Why do we kiss under mistletoe? The story is way weirder than you think.",
          svg=intro_search("why do we kiss under mistletoe?", "#c8f0d8")),
     dict(bg=P["blue"], text="First, mistletoe is a parasite. It grows on tree branches and quietly steals their water and food.",
-         svg=mv(tree(500, 560, 1.2), "wiggle", a=2, p=2.0) + mv(mistletoe(700, 600, 0.7), "bob", a=8, p=1.4)
+         svg=mv(tree(500, 560, 1.2), "wiggle", a=2, p=2.0) + mv(mistletoe(640, 560, 0.6), "bob", a=8, p=1.4)
              + mv(hand("parasite!", 500, 180, 130, "hand red", -4), "stamp", d=1.4) + mv(drops(620, 450, 0.8, 5, "#4fa3f7"), "rise", a=40, p=1.2, d=2.4)),
     dict(bg=P["yellow"], text="And the name? It comes from Old English words that mean dung on a twig. Birds eat the berries and spread the seeds in their poop.",
          svg=mv(bird(330, 380, 1.4), "bob", a=12, p=0.8) + mv(g(0, 0, 1, '<circle class="ln" cx="360" cy="560" r="22" style="fill:#fff"/><circle class="ln" cx="400" cy="610" r="16" style="fill:#fff"/>'), "fall", a=80, p=1.2, d=1.6)

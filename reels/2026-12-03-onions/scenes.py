@@ -66,7 +66,7 @@ SCENES = [
              + mv(hand("root last", 320, 760, 90, "hand red", -4), "appear", d=1.4)
              + mv(fan(740, 460, 1.4), "spin", p=0.5) + mv(hand("fan on", 740, 760, 90, "hand blue", 4), "appear", d=3.4)),
     dict(bg=P["peach"], text="Fun fact: cooking destroys those enzymes. That's why cooked onions never sting, and taste sweet instead.",
-         svg=mv(pan(500, 560, 1.0), "shake", a=4, p=0.3) + steam(420, 380, 3)
+         svg=mv(pan(500, 500, 0.65), "shake", a=4, p=0.3) + steam(430, 330, 3)
              + mv(hand("sweet!", 500, 880, 130, "hand orange", -3), "stamp", d=1.8)),
     dict(bg=P["lilac"], text="I googled this after crying over a salad. Now I chill my onions like a pro.",
          svg=mv(onion(500, 470, 1.4), "bounce", a=16, p=0.8) + mv(ice(780, 300, 0.8), "bob", a=8, p=1.2)

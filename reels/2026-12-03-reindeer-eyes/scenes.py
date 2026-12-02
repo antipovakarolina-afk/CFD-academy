@@ -71,9 +71,9 @@ SCENES = [
              + mv(lichen(260, 760, 1.3, "#3d4a2a"), "pulse", a=0.1, p=1.0, d=0.8) + mv(hand("snack!", 260, 600, 90, "hand green", -6), "appear", d=1.2)
              + mv(wolf(740, 700, 1.0, "#4a4a52"), "shake", a=6, p=0.4, d=2.4) + mv(hand("danger!", 740, 470, 90, "hand red", 6), "stamp", d=2.8)),
     dict(bg=P["pink"], text="And Rudolph's red nose? Reindeer noses are packed with tiny blood vessels. They keep the nose warm, and yes, a little bit red.",
-         svg=mv(reindeer(500, 520, 1.5, BLUE, "#e63946"), "bob", a=10, p=1.4)
-             + mv(g(0, 0, 1, '<circle cx="500" cy="587" r="60" style="fill:#ff6b6b;opacity:.35"/>'), "pulse", a=0.3, p=0.8)
-             + mv(hand("real Rudolph!", 500, 150, 110, "hand red", -4), "stamp", d=1.6) + mv(hand("warm nose", 500, 930, 100, "hand orange", 2), "appear", d=3.2)),
+         svg=mv(reindeer(500, 600, 1.4, BLUE, "#e63946"), "bob", a=10, p=1.4)
+             + mv(g(0, 0, 1, '<circle cx="500" cy="663" r="60" style="fill:#ff6b6b;opacity:.35"/>'), "pulse", a=0.3, p=0.8)
+             + mv(hand("real Rudolph!", 500, 110, 100, "hand red", -4), "stamp", d=1.6) + mv(hand("warm nose", 500, 960, 100, "hand orange", 2), "appear", d=3.2)),
     dict(bg=P["night"], text="So if you ever see Santa's sleigh this December, look closely. Those reindeer eyes should be glowing blue.",
          svg=snow(30, 12) + mv(moon(500, 260, 120), "bob", a=8, p=2)
              + "".join(mv(reindeer(250 + k * 250, 700, 0.6, BLUE, "#e63946" if k == 0 else "#2b1a10"), "move", x=-80, y=-40, d=round(k * 0.3, 1)) for k in range(3))

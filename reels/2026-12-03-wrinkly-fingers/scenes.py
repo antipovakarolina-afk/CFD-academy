@@ -60,8 +60,8 @@ SCENES = [
              + "".join(mv(marble(200 + k * 60, 560, 26, ["#4fa3f7", "#e63946", "#ffd23f", "#5fae5a"][k]), "move", x=480, y=0, d=round(1.0 + k * 0.6, 1)) for k in range(4))
              + mv(hand("wrinkly = faster", 500, 880, 110, "hand green", -3), "stamp", d=3.6)),
     dict(bg=P["yellow"], text="It might have helped our ancestors grab food in wet places, or keep their footing on slippery rocks.",
-         svg=mv(rock(320, 620, 1.0), "bob", a=4, p=1.6) + mv(drops(320, 420, 1.0, 6, "#4fa3f7"), "fall", a=50, p=1.0)
-             + mv(apple(720, 520, 1.0), "wiggle", a=8, p=0.8)
+         svg=mv(finger(330, 560, 1.0, True), "bob", a=6, p=1.4) + mv(apple(640, 380, 1.6), "wiggle", a=6, p=0.8)
+             + mv(drops(640, 260, 1.2, 6, "#4fa3f7"), "fall", a=60, p=1.0)
              + mv(hand("better grip", 500, 880, 110, "hand orange", -3), "stamp", d=2.0)),
     dict(bg=P["blue"], text="And don't worry, the wrinkles go away by themselves in a few minutes after you get out of the water.",
          svg=mv(finger(330, 520, 0.9, True), "bob", a=6, p=1.4) + hand("→", 500, 540, 140, "hand") + mv(finger(670, 520, 0.9, False), "bob", a=6, p=1.4)
