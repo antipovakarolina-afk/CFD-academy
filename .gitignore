@@ -11,3 +11,8 @@ assets/voices/*.onnx
 output/.work-*/
 assets/voices/kokoro/
 personal/
+
+# film projects: renders and stills stay local
+reels/*/out/
+reels/*/stills/
+reels/*/voice/
