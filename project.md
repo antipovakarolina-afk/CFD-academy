@@ -106,4 +106,8 @@ _Далі — поки порожньо. Додамо, коли домовимо
   (`earshot critique output/рилс.mp4`), подбирает и рендерит звуковые эффекты из банка в 252 звука
   (`earshot sfx list`, `earshot sfx render click/soft -o x.wav`). Работает на процессоре, без интернета после установки.
   Подключён как навык (`.claude/skills/earshot`) и MCP-сервер (`.mcp.json`).
+- **Lemo-Opuscar** (github.com/lemomo-ai/lemo-opuscar, код MIT, тексты CC BY-NC) — плагин Claude Code: 99 стилей видео,
+  каждый с примером. Установлен на уровне проекта (`.claude/settings.json`), библиотека скачивается в `~/lemo-opuscar`
+  при первом ролике. Запуск: «Make a film in the <style> style about …» или `/lemo-opuscar:lemo-opuscar`.
+  Ролики, сделанные с ним, принадлежат автору (можно коммерчески). Хочет ffmpeg 7+ (в облаке пока 6.x).
 
